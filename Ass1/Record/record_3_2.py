@@ -1,11 +1,10 @@
-
 import serial
 import numpy as np
 import pandas as pd
 import time
 
 # Configuration
-SERIAL_PORT = "COM6"  # Windows: "COM3" etc.
+SERIAL_PORT = "COM6"  
 BAUD_RATE = 921600
 DURATION = 30  # Recording duration in seconds
 SAMPLE_RATE = 10000
@@ -21,7 +20,7 @@ except serial.SerialException as e:
 time.sleep(2)
 ser.reset_input_buffer()
 
-print("Recording started...")
+print("Recording started")
 
 raw_bytes = bytearray()
 start_time = time.perf_counter()
@@ -44,7 +43,7 @@ print("Recording finished.")
 # Remove incomplete final byte, if any
 usable_length = len(raw_bytes) - (len(raw_bytes) % 2)
 
-# Decode little-endian uint16 values
+# Decode little endian uint16 from the sets of 2 bytes
 samples = np.frombuffer(
     raw_bytes[:usable_length],
     dtype="<u2"

@@ -41,7 +41,7 @@ const int ledPin = 3;
 const int ldrPin = A0;      
 const int powerPin = A7;    
 
-// Same every 100uS (10kHZ) 
+// Sample every 100uS (10kHZ) 
 const unsigned long SAMPLE_PERIOD_US = 100; // 10 kHz
 unsigned long lastSampleMicros = 0;
 
@@ -177,7 +177,7 @@ void loop()
         // Read LDR
         uint16_t adcValue = analogRead(ldrPin);
 
-        // Send raw ADC value as binary uint16_t
+        // Send raw ADC value as 2 bytes
         Serial.write((uint8_t*)&adcValue, sizeof(adcValue));
     }
 
