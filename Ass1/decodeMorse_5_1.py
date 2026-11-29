@@ -1,7 +1,6 @@
 
 import pandas as pd
 import numpy as np
-from scipy.signal import medfilt
 
 # Parameters
 THRESHOLD = 600
@@ -86,57 +85,40 @@ def filter(array):
 # Load data
 df = pd.read_csv("Ass1/data/LDR_5.1_data.csv")
 
-# Apply median filter
+# Read columns
 adc = df["ADC"].to_numpy()
+time = df["time_s"].to_numpy()
+
+# Apply median filter
 filtered = filter(adc)
 
-# Binary classification
+# Binary classification for on / off
 binary = filtered >= THRESHOLD
-
-# Find transitions
-transitions = np.diff(binary.astype(int))
-change_indices = np.where(transitions != 0)[0] + 1
-
-# Construct intervals
-boundaries = np.concatenate(([0], change_indices, [len(binary)]))
-
-runs = []
-for start, end in zip(boundaries[:-1], boundaries[1:]):
-    state = binary[start]
-    duration = end - start
-
-    runs.append({
-        "state": "ON" if state else "OFF",
-        "start_sample": start,
-        "end_sample": end,
-        "duration_samples": duration,
-        "duration_ms": duration / FS * 1000,
-        "units": duration / SAMPLES_PER_UNIT
-    })
-
-runs_df = pd.DataFrame(runs)
-runs = np.array(runs)
-
-# Find the start and end of the quote
-df_off = runs_df[runs_df["state"] == "OFF"]
-df_off = df_off.sort_values(by="duration_ms", ascending=False)
-
-top_2_indices = df_off["duration_ms"].nlargest(2).index
-start = 0 # min(top_2_indices)
-stop  = max(top_2_indices)
-
-runs = runs[start:stop]
+changes = np.diff(binary, append=binary[0])
 
 
+durations = np.diff(time[changes], prepend=binary[0]) 
+state = binary[changes]
+
+df = pd.DataFrame({
+    "state": state,
+    "duration_ms": durations * 1000
+})
+
+# Slice from longest duration. In my data the big gap comes at row 864
+df = df.iloc[0:864]
+
+# List and string to hold morse letters and final message
 letters = []
 current_letter = ""
 
 # Loop over message data
-for run in runs:
-    duration = run["duration_ms"]
+for index, row in df.iterrows():
+    state = row["state"]
+    duration = row["duration_ms"]
 
     # If the signal is high it is either a dot or a dash
-    if run["state"] == "ON":
+    if state:
 
         # Short pulse
         if duration < LONG_PULSE_THRESHOLD:
@@ -148,12 +130,13 @@ for run in runs:
 
     # Signal is low
     else:
-        # 
+        # if it has been of for a while we can assume there is a new letter
         if NEW_LETTER_THRESHOLD <= duration :
             
             letters.append(current_letter)
             current_letter = ""
 
+            # If it is off for even longer than we have reached the end of the message
             if duration >= NEW_WORD_THRESHOLD:
                 letters.append(" ")
 
@@ -173,4 +156,3 @@ for letter in letters:
 message = "".join(decoded)
 
 print(message)
-

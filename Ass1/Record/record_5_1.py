@@ -26,60 +26,59 @@ last_update_time = start_time
 print(f"Streaming data from {PORT} at {BAUD} baud...")
 print(f"Capturing for {TARGET_CAPTURE_SECONDS} seconds.\n")
 
-try:
-    while True:
-        now = time.time()
-        elapsed = now - start_time
 
-        if elapsed >= TARGET_CAPTURE_SECONDS:
-            break
+while True:
+    now = time.time()
+    elapsed = now - start_time
 
-        # Read available serial data
-        chunk = ser.read(ser.in_waiting or 4096)
+    if elapsed >= TARGET_CAPTURE_SECONDS:
+        break
 
-        if chunk:
-            byte_buf.extend(chunk)
-            total_bytes_read += len(chunk)
+    # Read available serial data
+    chunk = ser.read(ser.in_waiting or 4096)
 
-        # Decode complete 16-bit words
-        if len(byte_buf) >= 2:
-            even_len = (len(byte_buf) // 2) * 2
+    if chunk:
+        byte_buf.extend(chunk)
+        total_bytes_read += len(chunk)
 
-            data_chunk = byte_buf[:even_len]
-            del byte_buf[:even_len]
+    # Decode complete 16-bit words
+    if len(byte_buf) >= 2:
+        even_len = (len(byte_buf) // 2) * 2
 
-            # Arduino sends uint16 values, little-endian
-            arr = np.frombuffer(data_chunk, dtype="<u2")
+        data_chunk = byte_buf[:even_len]
+        del byte_buf[:even_len]
 
-            # Bit 15 indicates a valid sample
-            valid_mask = (arr & 0x8000) != 0
+        # Arduino sends uint16 values, little-endian
+        arr = np.frombuffer(data_chunk, dtype="<u2")
 
-            # Extract the 10-bit ADC value
-            valid_adc = arr[valid_mask] & 0x03FF
+        # Bit 15 indicates a valid sample
+        valid_mask = (arr & 0x8000) != 0
 
-            raw_samples.extend(valid_adc.tolist())
+        # Extract the 10-bit ADC value
+        valid_adc = arr[valid_mask] & 0x03FF
 
-        # Live status update
-        if now - last_update_time >= 0.2:
-            last_update_time = now
+        raw_samples.extend(valid_adc.tolist())
 
-            current_samples = len(raw_samples)
-            current_freq = (
-                current_samples / elapsed if elapsed > 0 else 0.0
-            )
+    # Live status update
+    if now - last_update_time >= 0.2:
+        last_update_time = now
 
-            print(
-                f"\r[STREAMING] Elapsed: {elapsed:5.1f}s / "
-                f"{TARGET_CAPTURE_SECONDS:.1f}s | "
-                f"Bytes: {total_bytes_read:,} | "
-                f"Valid Samples: {current_samples:,} | "
-                f"Rate: {current_freq:6.1f} Hz",
-                end="",
-                flush=True,
-            )
+        current_samples = len(raw_samples)
+        current_freq = (
+            current_samples / elapsed if elapsed > 0 else 0.0
+        )
 
-finally:
-    ser.close()
+        print(
+            f"\r[STREAMING] Elapsed: {elapsed:5.1f}s / "
+            f"{TARGET_CAPTURE_SECONDS:.1f}s | "
+            f"Bytes: {total_bytes_read:,} | "
+            f"Valid Samples: {current_samples:,} | "
+            f"Rate: {current_freq:6.1f} Hz",
+            end="",
+            flush=True,
+        )
+
+ser.close()
 
 total_elapsed = time.time() - start_time
 
