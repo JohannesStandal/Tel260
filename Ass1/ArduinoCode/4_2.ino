@@ -1,9 +1,4 @@
-
 #include <Arduino.h>
-
-// ==========================================
-// PART 4.2 - LDR SATURATION EXPERIMENT
-// ==========================================
 
 // Pins
 const int ledPin = 3;
@@ -12,7 +7,7 @@ const int powerPin = A7;
 
 
 // Sampling configuration
-const unsigned long SAMPLE_PERIOD_US = 100; // 10 kHz
+const unsigned long SAMPLE_PERIOD_US = 200; // 10 kHz
 
 // Duty cycle sweep configuration
 const unsigned long STEP_DURATION_MS = 3000; // 3 seconds
@@ -25,10 +20,7 @@ unsigned long lastSampleMicros = 0;
 // Current LED duty cycle
 uint16_t dutyCycle = 0;
 
-// ==========================================
-// LED CONTROL
-// ==========================================
-
+// Led control
 void setLED(int duty) {
 
     duty = constrain(duty, 0, 100);
@@ -40,10 +32,8 @@ void setLED(int duty) {
     analogWrite(ledPin, pwmValue);
 }
 
-// ==========================================
-// DUTY CYCLE SWEEP
-// ==========================================
 
+// duty sweep
 void updateDutySweep() {
 
     // Determine current step
@@ -55,10 +45,7 @@ void updateDutySweep() {
     setLED(duty);
 }
 
-// ==========================================
-// SETUP
-// ==========================================
-
+// Setup
 void setup() {
 
     pinMode(powerPin, OUTPUT);
@@ -74,10 +61,8 @@ void setup() {
     setLED(0);
 }
 
-// ==========================================
-// MAIN LOOP
-// ==========================================
 
+// Main loop
 void loop() {
 
     // Update LED brightness
