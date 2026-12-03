@@ -106,8 +106,8 @@ void setup() {
   // Select reference voltage
   // See https://docs.arduino.cc/language-reference/en/functions/analog-io/analogReference/ for more
   // information regarding the analog reference value.
-  analogReference(AR_DEFAULT);
-  // analogReference(AR_INTERNAL);
+  // analogReference(AR_DEFAULT);
+  analogReference(AR_INTERNAL);
   //analogReference(AR_INTERNAL_1_5V);
   //analogReference(AR_INTERNAL_2_0V);
   //analogReference(AR_INTERNAL_2_5V);
@@ -165,13 +165,7 @@ void setup() {
   readLM35CZ();
 }
 
-// ***************************************************************************************************
-// LOOP
-// ***************************************************************************************************
-
 void loop() {
-  readLM35CZ();
-
   // Print values to Serial Monitor
   // Serial.print("ADC: ");
   // Serial.print(ADCReading);
@@ -180,8 +174,7 @@ void loop() {
   // Serial.println(" °C");  
 
   unsigned long now = micros();
-  unsigned long currentMillis = millis();
-
+  
   if (now - lastSampleMicros >= SAMPLE_PERIOD_US)
   {
       lastSampleMicros += SAMPLE_PERIOD_US;
@@ -212,10 +205,6 @@ void loop() {
   // else { delay(1000 - sensorPowerUpDelay); }
 }
 
-// ***************************************************************************************************
-// SENSOR ROUTINES
-// ***************************************************************************************************
-
 void readLM35CZ() {
   // Turn the sensor back on if necessary
   if (powerDownSensor == true) {
@@ -230,17 +219,14 @@ void readLM35CZ() {
   // Turn sensor off if necessary
   if (powerDownSensor == true) { digitalWrite(sensorPowerPin, LOW); }
 
-  // Transfer function placeholder
-  const float Vinput = (ADCReading / 16383.0) * AR_DEFAULT;
+  // Transfer function placeholder (14-bit, AR_internal = 1.5V)
+  const float Vref = 1.5;
+  const float Voutput = (ADCReading / 16383.0) * Vref;
   
   // Convert voltage to temperature
-  currentTemp = Vinput / 0.010;
-  
+  currentTemp = Voutput * 100.0;
 }
 
-// ***************************************************************************************************
-// DRAWING ROUTINES
-// ***************************************************************************************************
 
 void drawChartFrame() {
   tft->drawRect(chartX, chartY, chartWidth, chartHeight, WHITE);
