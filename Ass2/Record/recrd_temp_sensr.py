@@ -11,9 +11,11 @@ DURATION = 20
 SAMPLE_RATE = 5000
 
 # filename = "TEMP__measurements_cold.csv"# 20s
-filename = "TEMP__measurements_hot.csv"  # 20s
+# filename = "TEMP__measurements_hot.csv"  # 20s
 # filename = "TEMP__measurements_rise.csv" # 20s
 # filename = "TEMP__measurements_fall.csv" # 20s
+# filename = "TEMP__measurements_finalGuess.csv"  # 20s
+filename = "TEMP__measurements_noise600s.csv"  # 20s
 
 # Open serial connection
 try:

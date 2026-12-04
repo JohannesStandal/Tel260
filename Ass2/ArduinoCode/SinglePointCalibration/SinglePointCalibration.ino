@@ -51,8 +51,8 @@ const int sensorPowerUpDelay = 200;
 bool powerDownSensor = false;
 
 // Same every 200uS (5kHZ) 
-const unsigned long SAMPLE_PERIOD_US = 200; // 5 kHz
-unsigned long lastSampleMicros = 0;
+const unsigned long SAMPLE_PERIOD = 10; // 100 Hz
+unsigned long lastSampleMs = 0;
 
 // Sensor Measurements
 uint16_t ADCReading = 0;
@@ -153,34 +153,34 @@ void setup() {
 }
 
 void loop() {
-  unsigned long now = micros();
+  unsigned long now = millis();
   
-  if (now - lastSampleMicros >= SAMPLE_PERIOD_US)
-  {
-      lastSampleMicros += SAMPLE_PERIOD_US;
+  if (now - lastSampleMs >= SAMPLE_PERIOD)
+    {
+        lastSampleMs += SAMPLE_PERIOD;
 
-      // Read LM35CZ
-      readLM35CZ();
+        // Read LM35CZ
+        readLM35CZ();
+    }
+
+    if (enableTFT) {
+      // Store reading
+      chartCurrentHistory[chartHead] = currentTemp;
+
+      // Display raw counts and calculated temperature
+      printText(String(ADCReading) + "    ", 110, 35, CYAN, 2, false);
+      printText(String(currentTemp, 1) + " C   ", 110, 60, YELLOW, 2, false);
+
+      // Perform ultra-fast incremental sweep update
+      updateSweepPlot();
+
+      // Advance cursor
+      chartHead = (chartHead + 1) % CHART_POINTS;
+    }
+
+    // if (powerDownSensor == false) { delay(1000); }
+    // else { delay(1000 - sensorPowerUpDelay); }
   }
-
-  if (enableTFT) {
-    // Store reading
-    chartCurrentHistory[chartHead] = currentTemp;
-
-    // Display raw counts and calculated temperature
-    printText(String(ADCReading) + "    ", 110, 35, CYAN, 2, false);
-    printText(String(currentTemp, 1) + " C   ", 110, 60, YELLOW, 2, false);
-
-    // Perform ultra-fast incremental sweep update
-    updateSweepPlot();
-
-    // Advance cursor
-    chartHead = (chartHead + 1) % CHART_POINTS;
-  }
-
-  // if (powerDownSensor == false) { delay(1000); }
-  // else { delay(1000 - sensorPowerUpDelay); }
-}
 
 void readLM35CZ() {
   // Turn the sensor back on if necessary
@@ -201,7 +201,7 @@ void readLM35CZ() {
   const float Voutput = (ADCReading / 16383.0) * Vref;
   
   // Offset for single point calibraiton in C
-  const float offset = 0.0;
+  const float offset = 0.0; // -1.2
 
   // Convert voltage to temperature
   currentTemp = Voutput * 100.0 + offset;

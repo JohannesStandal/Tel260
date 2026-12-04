@@ -1,18 +1,18 @@
 #include <Arduino_GFX_Library.h>
 
 // Two-point calibration values
-const float referenceTemp1 = 25.0; // Actual cold temp
-const uint16_t ADCReading1 = 2700; // Measurd adc from cold
+const float referenceTemp1 = 1.7; // Actual cold temp
+const uint16_t ADCReading1 = 384; // Measurd adc from cold
 
-const float referenceTemp2 = 50.0; // Actual hot temperature
-const uint16_t ADCReading2 = 5400; // Measured ADC from hot
+const float referenceTemp2 = 50.3; // Actual hot temperature
+const uint16_t ADCReading2 = 5448; // Measurd adc from hot
 
 // Calculate slope
 float adcDifference = ADCReading2 - ADCReading1;
 float calibrationSlope = (referenceTemp2 - referenceTemp1) / adcDifference;
 
 // Calculate offset
-float calibrationOffset =referenceTemp1 - calibrationSlope * ADCReading1;
+float calibrationOffset = referenceTemp1 - calibrationSlope * ADCReading1;
 
 #define TFT_CS   10
 #define TFT_DC   8

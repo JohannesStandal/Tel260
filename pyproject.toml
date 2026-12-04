@@ -1,24 +1,21 @@
 [project]
-name = "te260"
+name = "tel260"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 authors = [
-    { name = "Johannes Standal", email = "Johanneshusevagstandal@gmail.com" }
+    { name = "JohannesStandal", email = "johanneshusevagstandal@gmail.com" }
 ]
-requires-python = ">=3.13,<3.14"
+requires-python = ">=3.12"
 dependencies = [
     "matplotlib>=3.11.2",
-    "numpy>=2.5.4",
-    "pandas>=3.1.1",
-    "pygame>=2.6.1",
-    "pyserial>=3.5",
-    "scipy>=1.18.1",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
 ]
 
 [project.scripts]
-te260 = "te260:main"
+tel260 = "tel260:main"
 
 [build-system]
-requires = ["uv_build>=0.13.7,<0.14.0"]
+requires = ["uv_build>=0.13.10,<0.14.0"]
 build-backend = "uv_build"
